@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Panel de Administración · Taqueria Roly's</title>
+<style>
+  :root{ --bg:#0d0b0a; --card:#1a1614; --line:#2e2724; --cream:#f4e9d7; --muted:#a99f93; --red:#c1272d; --gold:#e0a83c; --ok:#3ba55d; --r:14px; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:880px;margin:0 auto;padding:18px}
+  .btn{appearance:none;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:.92rem;cursor:pointer;transition:.15s}
+  .btn--red{background:var(--red);color:#fff}.btn--red:hover{filter:brightness(1.1)}
+  .btn--ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}.btn--ghost:hover{border-color:var(--muted)}
+  .btn--ok{background:var(--ok);color:#fff}
+  .btn--sm{padding:7px 11px;font-size:.82rem;border-radius:8px}
+  input,textarea,select{width:100%;background:#13100e;border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 5px}
+
+  /* ---- login ---- */
+  #login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .login__card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px}
+  .brand{text-align:center;margin-bottom:22px}
+  .brand h1{margin:.2rem 0 0;font-size:1.35rem;letter-spacing:.01em}
+  .brand .badge{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:1.4rem;margin-bottom:8px}
+  .brand p{margin:.35rem 0 0;color:var(--muted);font-size:.82rem}
+  .field{margin-bottom:14px}
+  .msg{font-size:.85rem;margin:10px 0 0;min-height:1.1em}
+  .msg--err{color:#ff8b8b}.msg--ok{color:#86e0a3}
+
+  /* ---- app ---- */
+  #app[hidden]{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .topbar .t{display:flex;align-items:center;gap:11px}
+  .topbar .badge{width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800}
+  .topbar h2{margin:0;font-size:1.02rem}
+  .topbar small{color:var(--muted);display:block;font-size:.74rem}
+  .hint{background:#1a1410;border:1px solid #3a2c1c;color:var(--gold);border-radius:10px;padding:11px 14px;font-size:.85rem;margin-bottom:18px}
+  .cat{margin:0 0 26px}
+  .cat__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .cat__head h3{margin:0;font-size:1.05rem;color:var(--gold);border-left:3px solid var(--red);padding-left:10px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:11px}
+  .item__grid{display:grid;grid-template-columns:1fr 130px;gap:11px}
+  .item__row{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
+  .toggle{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.85rem;cursor:pointer;user-select:none}
+  .toggle input{width:auto}
+  .grow{flex:1}
+  .saved{color:var(--ok);font-size:.8rem;opacity:0;transition:.2s}
+  .saved.show{opacity:1}
+  @media(max-width:540px){.item__grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <div class="login__card">
+    <div class="brand">
+      <span class="badge">R</span>
+      <h1>Taqueria Roly's</h1>
+      <p>Panel de administración</p>
+    </div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Usuario (correo)</label>
+        <input id="email" type="email" autocomplete="username" placeholder="admin@taqueriarolys.com" required />
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      </div>
+      <button class="btn btn--red" style="width:100%" type="submit" id="loginBtn">Entrar</button>
+      <p class="msg" id="loginMsg"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" hidden>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="t">
+        <span class="badge">R</span>
+        <div><h2>Editar el menú</h2><small id="who"></small></div>
+      </div>
+      <button class="btn btn--ghost btn--sm" id="logout">Cerrar sesión</button>
+    </div>
+
+    <div class="hint">✏️ Cambia nombres, descripciones y precios. Pulsa <strong>Guardar</strong> y los cambios aparecen en la página al instante. Desmarca <strong>Visible</strong> para ocultar un platillo sin borrarlo.</div>
+
+    <div id="menu"></div>
+
+    <p class="msg" id="appMsg"></p>
+  </div>
+</section>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+const SUPABASE_URL = 'https://scgcgfcfvbuppkraxjrp.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZ2NnZmNmdmJ1cHBrcmF4anJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNjk2MTQsImV4cCI6MjA5NTY0NTYxNH0.Yjz5X8xnqYmOQOMN-4VGBCw0uF3Sy0D-umC-b5nxp54'
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY)
+
+const $ = s => document.querySelector(s)
+const loginEl = $('#login'), appEl = $('#app')
+
+function show(el, msg, kind){ el.textContent = msg||''; el.className = 'msg' + (kind?(' msg--'+kind):'') }
+
+// ---------- session ----------
+async function refresh(){
+  const { data:{ session } } = await sb.auth.getSession()
+  if(session){ loginEl.hidden = true; appEl.hidden = false; $('#who').textContent = session.user.email; loadMenu() }
+  else { appEl.hidden = true; loginEl.hidden = false }
+}
+
+$('#loginForm').addEventListener('submit', async e=>{
+  e.preventDefault()
+  const btn = $('#loginBtn'); btn.disabled = true; show($('#loginMsg'),'Entrando…')
+  const { error } = await sb.auth.signInWithPassword({ email:$('#email').value.trim(), password:$('#password').value })
+  btn.disabled = false
+  if(error){ show($('#loginMsg'), 'Correo o contraseña incorrectos.', 'err'); return }
+  show($('#loginMsg'),'')
+  refresh()
+})
+
+$('#logout').addEventListener('click', async ()=>{ await sb.auth.signOut(); refresh() })
+
+// ---------- menu ----------
+let ITEMS = []
+async function loadMenu(){
+  show($('#appMsg'),'')
+  const { data, error } = await sb.from('tr_menu').select('*').order('orden')
+  if(error){ show($('#appMsg'),'No se pudo cargar el menú: '+error.message,'err'); return }
+  ITEMS = data || []
+  render()
+}
+
+function render(){
+  const cats = []
+  for(const it of ITEMS){ if(!cats.includes(it.categoria)) cats.push(it.categoria) }
+  const wrap = $('#menu'); wrap.innerHTML = ''
+  for(const cat of cats){
+    const sec = document.createElement('div'); sec.className = 'cat'
+    sec.innerHTML = `<div class="cat__head"><h3>${esc(cat)}</h3>
+      <button class="btn btn--ghost btn--sm" data-add="${esc(cat)}">+ Agregar platillo</button></div>`
+    for(const it of ITEMS.filter(i=>i.categoria===cat)) sec.appendChild(itemCard(it))
+    wrap.appendChild(sec)
+  }
+  wrap.querySelectorAll('[data-add]').forEach(b=> b.onclick = ()=> addItem(b.getAttribute('data-add')))
+}
+
+function itemCard(it){
+  const d = document.createElement('div'); d.className='item'; d.dataset.id = it.id
+  d.innerHTML = `
+    <div class="item__grid">
+      <div><label>Nombre</label><input class="f-nombre" value="${esc(it.nombre)}" placeholder="Nombre del platillo"></div>
+      <div><label>Precio ($)</label><input class="f-precio" type="number" step="0.01" value="${it.precio??''}" placeholder="0.00"></div>
+    </div>
+    <div style="margin-top:11px"><label>Descripción</label><input class="f-descr" value="${esc(it.descr||'')}" placeholder="Descripción corta"></div>
+    <div class="item__row">
+      <label class="toggle"><input type="checkbox" class="f-activo" ${it.activo?'checked':''}> Visible</label>
+      <span class="grow"></span>
+      <span class="saved">✓ Guardado</span>
+      <button class="btn btn--ghost btn--sm b-del">Eliminar</button>
+      <button class="btn btn--ok btn--sm b-save">Guardar</button>
+    </div>`
+  d.querySelector('.b-save').onclick = ()=> saveItem(d)
+  d.querySelector('.b-del').onclick  = ()=> delItem(it.id, it.nombre)
+  return d
+}
+
+async function saveItem(card){
+  const id = card.dataset.id
+  const precioRaw = card.querySelector('.f-precio').value.trim()
+  const payload = {
+    nombre: card.querySelector('.f-nombre').value.trim(),
+    descr:  card.querySelector('.f-descr').value.trim(),
+    precio: precioRaw===''? null : Number(precioRaw),
+    activo: card.querySelector('.f-activo').checked,
+    updated_at: new Date().toISOString()
+  }
+  const { error } = await sb.from('tr_menu').update(payload).eq('id', id)
+  if(error){ show($('#appMsg'),'Error al guardar: '+error.message,'err'); return }
+  const s = card.querySelector('.saved'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'), 1600)
+}
+
+async function addItem(categoria){
+  const maxOrden = ITEMS.reduce((m,i)=>Math.max(m, i.orden||0), 0) + 1
+  const { data, error } = await sb.from('tr_menu').insert({ categoria, nombre:'Nuevo platillo', descr:'', precio:0, orden:maxOrden }).select().single()
+  if(error){ show($('#appMsg'),'Error al agregar: '+error.message,'err'); return }
+  ITEMS.push(data); render()
+}
+
+async function delItem(id, nombre){
+  if(!confirm('¿Eliminar "'+(nombre||'este platillo')+'"? No se puede deshacer.')) return
+  const { error } = await sb.from('tr_menu').delete().eq('id', id)
+  if(error){ show($('#appMsg'),'Error al eliminar: '+error.message,'err'); return }
+  ITEMS = ITEMS.filter(i=>i.id!==id); render()
+}
+
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+
+refresh()
+</script>
+</body>
+</html>
