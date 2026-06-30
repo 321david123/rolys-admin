@@ -96,12 +96,15 @@
   </div>
 </section>
 
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const SUPABASE_URL = 'https://scgcgfcfvbuppkraxjrp.supabase.co'
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZ2NnZmNmdmJ1cHBrcmF4anJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNjk2MTQsImV4cCI6MjA5NTY0NTYxNH0.Yjz5X8xnqYmOQOMN-4VGBCw0uF3Sy0D-umC-b5nxp54'
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY)
+if (typeof supabase === 'undefined' || !supabase.createClient) {
+  document.getElementById('loginMsg').textContent = 'No se pudo cargar (revisa la conexión a internet).'
+  document.getElementById('loginMsg').className = 'msg msg--err'
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
 
 const $ = s => document.querySelector(s)
 const loginEl = $('#login'), appEl = $('#app')
