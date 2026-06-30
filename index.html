@@ -8,30 +8,14 @@
   :root{ --bg:#0d0b0a; --card:#1a1614; --line:#2e2724; --cream:#f4e9d7; --muted:#a99f93; --red:#c1272d; --gold:#e0a83c; --ok:#3ba55d; --r:14px; }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:var(--gold)}
   .wrap{max-width:880px;margin:0 auto;padding:18px}
-  .btn{appearance:none;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:.92rem;cursor:pointer;transition:.15s}
-  .btn--red{background:var(--red);color:#fff}.btn--red:hover{filter:brightness(1.1)}
+  .btn{appearance:none;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:.92rem;cursor:pointer;transition:.15s;font-family:inherit}
   .btn--ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}.btn--ghost:hover{border-color:var(--muted)}
   .btn--ok{background:var(--ok);color:#fff}
   .btn--sm{padding:7px 11px;font-size:.82rem;border-radius:8px}
-  input,textarea,select{width:100%;background:#13100e;border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit}
-  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  input{width:100%;background:#13100e;border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit}
+  input:focus{outline:none;border-color:var(--gold)}
   label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 5px}
-
-  /* ---- login ---- */
-  #login{min-height:100vh;display:grid;place-items:center;padding:20px}
-  .login__card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px}
-  .brand{text-align:center;margin-bottom:22px}
-  .brand h1{margin:.2rem 0 0;font-size:1.35rem;letter-spacing:.01em}
-  .brand .badge{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:1.4rem;margin-bottom:8px}
-  .brand p{margin:.35rem 0 0;color:var(--muted);font-size:.82rem}
-  .field{margin-bottom:14px}
-  .msg{font-size:.85rem;margin:10px 0 0;min-height:1.1em}
-  .msg--err{color:#ff8b8b}.msg--ok{color:#86e0a3}
-
-  /* ---- app ---- */
-  #app[hidden]{display:none}
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
   .topbar .t{display:flex;align-items:center;gap:11px}
   .topbar .badge{width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800}
@@ -49,165 +33,108 @@
   .grow{flex:1}
   .saved{color:var(--ok);font-size:.8rem;opacity:0;transition:.2s}
   .saved.show{opacity:1}
+  .msg{font-size:.85rem;margin:10px 0 0;min-height:1.1em}
+  .msg--err{color:#ff8b8b}
+  .loading{color:var(--muted);padding:30px 0;text-align:center}
   @media(max-width:540px){.item__grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<!-- ================= LOGIN ================= -->
-<section id="login">
-  <div class="login__card">
-    <div class="brand">
+<div class="wrap">
+  <div class="topbar">
+    <div class="t">
       <span class="badge">R</span>
-      <h1>Taqueria Roly's</h1>
-      <p>Panel de administración</p>
+      <div><h2>Editar el menú</h2><small>Taqueria Roly's</small></div>
     </div>
-    <form id="loginForm">
-      <div class="field">
-        <label for="email">Usuario</label>
-        <input id="email" type="text" autocomplete="username" placeholder="admin" required />
-      </div>
-      <div class="field">
-        <label for="password">Contraseña</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
-      </div>
-      <button class="btn btn--red" style="width:100%" type="submit" id="loginBtn">Entrar</button>
-      <p class="msg" id="loginMsg"></p>
-    </form>
+    <button class="btn btn--ghost btn--sm" id="reload">↻ Recargar</button>
   </div>
-</section>
+  <div class="hint">✏️ Cambia nombres, descripciones y precios. Pulsa <strong>Guardar</strong> y los cambios aparecen en la página al instante. Desmarca <strong>Visible</strong> para ocultar un platillo sin borrarlo.</div>
+  <div id="menu"><div class="loading">Cargando el menú…</div></div>
+  <p class="msg" id="appMsg"></p>
+</div>
 
-<!-- ================= APP ================= -->
-<section id="app" hidden>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="t">
-        <span class="badge">R</span>
-        <div><h2>Editar el menú</h2><small id="who"></small></div>
-      </div>
-      <button class="btn btn--ghost btn--sm" id="logout">Cerrar sesión</button>
-    </div>
-
-    <div class="hint">✏️ Cambia nombres, descripciones y precios. Pulsa <strong>Guardar</strong> y los cambios aparecen en la página al instante. Desmarca <strong>Visible</strong> para ocultar un platillo sin borrarlo.</div>
-
-    <div id="menu"></div>
-
-    <p class="msg" id="appMsg"></p>
-  </div>
-</section>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://scgcgfcfvbuppkraxjrp.supabase.co'
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZ2NnZmNmdmJ1cHBrcmF4anJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNjk2MTQsImV4cCI6MjA5NTY0NTYxNH0.Yjz5X8xnqYmOQOMN-4VGBCw0uF3Sy0D-umC-b5nxp54'
-if (typeof supabase === 'undefined' || !supabase.createClient) {
-  document.getElementById('loginMsg').textContent = 'No se pudo cargar (revisa la conexión a internet).'
-  document.getElementById('loginMsg').className = 'msg msg--err'
-}
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+(function(){
+  var API = 'https://scgcgfcfvbuppkraxjrp.supabase.co';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZ2NnZmNmdmJ1cHBrcmF4anJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNjk2MTQsImV4cCI6MjA5NTY0NTYxNH0.Yjz5X8xnqYmOQOMN-4VGBCw0uF3Sy0D-umC-b5nxp54';
+  var WH = {'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json','Prefer':'return=representation'};
+  var RH = {'apikey':ANON};
+  var ITEMS = [];
+  function $(s){ return document.querySelector(s); }
+  function show(el,msg,kind){ el.textContent = msg||''; el.className = 'msg' + (kind?(' msg--'+kind):''); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
-const $ = s => document.querySelector(s)
-const loginEl = $('#login'), appEl = $('#app')
-
-function show(el, msg, kind){ el.textContent = msg||''; el.className = 'msg' + (kind?(' msg--'+kind):'') }
-
-// ---------- session ----------
-async function refresh(){
-  const { data:{ session } } = await sb.auth.getSession()
-  if(session){ loginEl.hidden = true; appEl.hidden = false; $('#who').textContent = session.user.email; loadMenu() }
-  else { appEl.hidden = true; loginEl.hidden = false }
-}
-
-$('#loginForm').addEventListener('submit', async e=>{
-  e.preventDefault()
-  const btn = $('#loginBtn'); btn.disabled = true; show($('#loginMsg'),'Entrando…')
-  const u = $('#email').value.trim()
-  const email = u.includes('@') ? u : u + '@taqueriarolys.com'
-  const { error } = await sb.auth.signInWithPassword({ email, password:$('#password').value })
-  btn.disabled = false
-  if(error){ show($('#loginMsg'), 'Correo o contraseña incorrectos.', 'err'); return }
-  show($('#loginMsg'),'')
-  refresh()
-})
-
-$('#logout').addEventListener('click', async ()=>{ await sb.auth.signOut(); refresh() })
-
-// ---------- menu ----------
-let ITEMS = []
-async function loadMenu(){
-  show($('#appMsg'),'')
-  const { data, error } = await sb.from('tr_menu').select('*').order('orden')
-  if(error){ show($('#appMsg'),'No se pudo cargar el menú: '+error.message,'err'); return }
-  ITEMS = data || []
-  render()
-}
-
-function render(){
-  const cats = []
-  for(const it of ITEMS){ if(!cats.includes(it.categoria)) cats.push(it.categoria) }
-  const wrap = $('#menu'); wrap.innerHTML = ''
-  for(const cat of cats){
-    const sec = document.createElement('div'); sec.className = 'cat'
-    sec.innerHTML = `<div class="cat__head"><h3>${esc(cat)}</h3>
-      <button class="btn btn--ghost btn--sm" data-add="${esc(cat)}">+ Agregar platillo</button></div>`
-    for(const it of ITEMS.filter(i=>i.categoria===cat)) sec.appendChild(itemCard(it))
-    wrap.appendChild(sec)
+  function loadMenu(){
+    show($('#appMsg'),'');
+    fetch(API + '/rest/v1/tr_menu?select=*&order=orden', { headers:RH })
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+      .then(function(data){ ITEMS = data || []; render(); })
+      .catch(function(){ $('#menu').innerHTML=''; show($('#appMsg'),'No se pudo cargar el menú. Revisa tu internet y pulsa Recargar.','err'); });
   }
-  wrap.querySelectorAll('[data-add]').forEach(b=> b.onclick = ()=> addItem(b.getAttribute('data-add')))
-}
 
-function itemCard(it){
-  const d = document.createElement('div'); d.className='item'; d.dataset.id = it.id
-  d.innerHTML = `
-    <div class="item__grid">
-      <div><label>Nombre</label><input class="f-nombre" value="${esc(it.nombre)}" placeholder="Nombre del platillo"></div>
-      <div><label>Precio ($)</label><input class="f-precio" type="number" step="0.01" value="${it.precio??''}" placeholder="0.00"></div>
-    </div>
-    <div style="margin-top:11px"><label>Descripción</label><input class="f-descr" value="${esc(it.descr||'')}" placeholder="Descripción corta"></div>
-    <div class="item__row">
-      <label class="toggle"><input type="checkbox" class="f-activo" ${it.activo?'checked':''}> Visible</label>
-      <span class="grow"></span>
-      <span class="saved">✓ Guardado</span>
-      <button class="btn btn--ghost btn--sm b-del">Eliminar</button>
-      <button class="btn btn--ok btn--sm b-save">Guardar</button>
-    </div>`
-  d.querySelector('.b-save').onclick = ()=> saveItem(d)
-  d.querySelector('.b-del').onclick  = ()=> delItem(it.id, it.nombre)
-  return d
-}
-
-async function saveItem(card){
-  const id = card.dataset.id
-  const precioRaw = card.querySelector('.f-precio').value.trim()
-  const payload = {
-    nombre: card.querySelector('.f-nombre').value.trim(),
-    descr:  card.querySelector('.f-descr').value.trim(),
-    precio: precioRaw===''? null : Number(precioRaw),
-    activo: card.querySelector('.f-activo').checked,
-    updated_at: new Date().toISOString()
+  function render(){
+    var cats = [];
+    ITEMS.forEach(function(it){ if(cats.indexOf(it.categoria) < 0) cats.push(it.categoria); });
+    var wrap = $('#menu'); wrap.innerHTML = '';
+    cats.forEach(function(cat){
+      var sec = document.createElement('div'); sec.className = 'cat';
+      sec.innerHTML = '<div class="cat__head"><h3>'+esc(cat)+'</h3><button class="btn btn--ghost btn--sm" data-add="'+esc(cat)+'">+ Agregar platillo</button></div>';
+      ITEMS.filter(function(i){ return i.categoria === cat; }).forEach(function(it){ sec.appendChild(card(it)); });
+      wrap.appendChild(sec);
+    });
+    wrap.querySelectorAll('[data-add]').forEach(function(b){ b.onclick = function(){ addItem(b.getAttribute('data-add')); }; });
   }
-  const { error } = await sb.from('tr_menu').update(payload).eq('id', id)
-  if(error){ show($('#appMsg'),'Error al guardar: '+error.message,'err'); return }
-  const s = card.querySelector('.saved'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'), 1600)
-}
 
-async function addItem(categoria){
-  const maxOrden = ITEMS.reduce((m,i)=>Math.max(m, i.orden||0), 0) + 1
-  const { data, error } = await sb.from('tr_menu').insert({ categoria, nombre:'Nuevo platillo', descr:'', precio:0, orden:maxOrden }).select().single()
-  if(error){ show($('#appMsg'),'Error al agregar: '+error.message,'err'); return }
-  ITEMS.push(data); render()
-}
+  function card(it){
+    var d = document.createElement('div'); d.className='item'; d.dataset.id = it.id;
+    d.innerHTML =
+      '<div class="item__grid">'
+      + '<div><label>Nombre</label><input class="f-nombre" value="'+esc(it.nombre)+'"></div>'
+      + '<div><label>Precio ($)</label><input class="f-precio" type="number" step="0.01" value="'+(it.precio==null?'':it.precio)+'"></div>'
+      + '</div>'
+      + '<div style="margin-top:11px"><label>Descripción</label><input class="f-descr" value="'+esc(it.descr||'')+'"></div>'
+      + '<div class="item__row"><label class="toggle"><input type="checkbox" class="f-activo"'+(it.activo?' checked':'')+'> Visible</label>'
+      + '<span class="grow"></span><span class="saved">✓ Guardado</span>'
+      + '<button class="btn btn--ghost btn--sm b-del">Eliminar</button>'
+      + '<button class="btn btn--ok btn--sm b-save">Guardar</button></div>';
+    d.querySelector('.b-save').onclick = function(){ saveItem(d); };
+    d.querySelector('.b-del').onclick  = function(){ delItem(it.id, it.nombre); };
+    return d;
+  }
 
-async function delItem(id, nombre){
-  if(!confirm('¿Eliminar "'+(nombre||'este platillo')+'"? No se puede deshacer.')) return
-  const { error } = await sb.from('tr_menu').delete().eq('id', id)
-  if(error){ show($('#appMsg'),'Error al eliminar: '+error.message,'err'); return }
-  ITEMS = ITEMS.filter(i=>i.id!==id); render()
-}
+  function saveItem(d){
+    var pr = d.querySelector('.f-precio').value.trim();
+    var body = {
+      nombre: d.querySelector('.f-nombre').value.trim(),
+      descr:  d.querySelector('.f-descr').value.trim(),
+      precio: pr==='' ? null : Number(pr),
+      activo: d.querySelector('.f-activo').checked,
+      updated_at: new Date().toISOString()
+    };
+    fetch(API + '/rest/v1/tr_menu?id=eq.' + d.dataset.id, { method:'PATCH', headers:WH, body:JSON.stringify(body) })
+      .then(function(r){ if(!r.ok){ throw 0; } var s = d.querySelector('.saved'); s.classList.add('show'); setTimeout(function(){ s.classList.remove('show'); }, 1600); })
+      .catch(function(){ show($('#appMsg'),'Error al guardar. Intenta de nuevo.','err'); });
+  }
 
-function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+  function addItem(cat){
+    var maxO = ITEMS.reduce(function(m,i){ return Math.max(m, i.orden||0); }, 0) + 1;
+    fetch(API + '/rest/v1/tr_menu', { method:'POST', headers:WH, body:JSON.stringify({ categoria:cat, nombre:'Nuevo platillo', descr:'', precio:0, orden:maxO }) })
+      .then(function(r){ return r.json(); })
+      .then(function(rows){ if(rows && rows[0]){ ITEMS.push(rows[0]); render(); } })
+      .catch(function(){ show($('#appMsg'),'Error al agregar.','err'); });
+  }
 
-refresh()
+  function delItem(id, nombre){
+    if(!confirm('¿Eliminar "'+(nombre||'este platillo')+'"? No se puede deshacer.')) return;
+    fetch(API + '/rest/v1/tr_menu?id=eq.' + id, { method:'DELETE', headers:WH })
+      .then(function(r){ if(!(r.ok || r.status===204)){ throw 0; } ITEMS = ITEMS.filter(function(i){ return i.id !== id; }); render(); })
+      .catch(function(){ show($('#appMsg'),'Error al eliminar.','err'); });
+  }
+
+  $('#reload').addEventListener('click', loadMenu);
+  loadMenu();
+})();
 </script>
 </body>
 </html>
