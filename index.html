@@ -10,17 +10,33 @@
   body{margin:0;background:var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
   .wrap{max-width:880px;margin:0 auto;padding:18px}
   .btn{appearance:none;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:.92rem;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn--red{background:var(--red);color:#fff}.btn--red:hover{filter:brightness(1.1)}
   .btn--ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}.btn--ghost:hover{border-color:var(--muted)}
   .btn--ok{background:var(--ok);color:#fff}
   .btn--sm{padding:7px 11px;font-size:.82rem;border-radius:8px}
   input{width:100%;background:#13100e;border:1px solid var(--line);color:var(--cream);border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit}
   input:focus{outline:none;border-color:var(--gold)}
   label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 5px}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .msg{font-size:.85rem;margin:10px 0 0;min-height:1.1em}
+  .msg--err{color:#ff8b8b}.msg--ok{color:#86e0a3}
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .login__card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px}
+  .brand{text-align:center;margin-bottom:22px}
+  .brand h1{margin:.2rem 0 0;font-size:1.3rem}
+  .brand .badge{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:1.2rem;margin-bottom:8px}
+  .brand p{margin:.35rem 0 0;color:var(--muted);font-size:.82rem}
+  .field{margin-bottom:14px}
+  /* app */
+  #app[hidden]{display:none}#login[hidden]{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
   .topbar .t{display:flex;align-items:center;gap:11px}
-  .topbar .badge{width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800}
+  .topbar .badge{width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800;font-size:1rem}
   .topbar h2{margin:0;font-size:1.02rem}
   .topbar small{color:var(--muted);display:block;font-size:.74rem}
+  .seg{display:inline-flex;gap:4px;background:#13100e;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:16px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:8px;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--red);color:#fff}
   .hint{background:#1a1410;border:1px solid #3a2c1c;color:var(--gold);border-radius:10px;padding:11px 14px;font-size:.85rem;margin-bottom:18px}
   .cat{margin:0 0 26px}
   .cat__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
@@ -31,109 +47,172 @@
   .toggle{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.85rem;cursor:pointer;user-select:none}
   .toggle input{width:auto}
   .grow{flex:1}
-  .saved{color:var(--ok);font-size:.8rem;opacity:0;transition:.2s}
-  .saved.show{opacity:1}
-  .msg{font-size:.85rem;margin:10px 0 0;min-height:1.1em}
-  .msg--err{color:#ff8b8b}
+  .saved{color:var(--ok);font-size:.8rem;opacity:0;transition:.2s}.saved.show{opacity:1}
   .loading{color:var(--muted);padding:30px 0;text-align:center}
   @media(max-width:540px){.item__grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <div class="topbar">
-    <div class="t">
+<!-- ===== LOGIN ===== -->
+<section id="login">
+  <div class="login__card">
+    <div class="brand">
       <span class="badge">R</span>
-      <div><h2>Editar el menú</h2><small>Taqueria Roly's</small></div>
+      <h1>Taqueria Roly's</h1>
+      <p>Panel de administración</p>
     </div>
-    <button class="btn btn--ghost btn--sm" id="reload">↻ Recargar</button>
+    <form id="loginForm">
+      <div class="field"><label for="usuario">Usuario</label><input id="usuario" name="usuario" type="text" autocomplete="username" placeholder="admin" required /></div>
+      <div class="field"><label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" placeholder="••••••••" required /></div>
+      <button class="btn btn--red" style="width:100%" type="submit" id="loginBtn">Entrar</button>
+      <p class="msg" id="loginMsg"></p>
+    </form>
   </div>
-  <div class="hint">✏️ Cambia nombres, descripciones y precios. Pulsa <strong>Guardar</strong> y los cambios aparecen en la página al instante. Desmarca <strong>Visible</strong> para ocultar un platillo sin borrarlo.</div>
-  <div id="menu"><div class="loading">Cargando el menú…</div></div>
-  <p class="msg" id="appMsg"></p>
-</div>
+</section>
+
+<!-- ===== APP ===== -->
+<section id="app" hidden>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="t"><span class="badge">R</span><div><h2>Panel de Roly's</h2><small>Rock Island</small></div></div>
+      <div style="display:flex;gap:8px"><button class="btn btn--ghost btn--sm" id="reload">↻ Recargar</button><button class="btn btn--ghost btn--sm" id="logout">Salir</button></div>
+    </div>
+
+    <div class="seg">
+      <button id="tab-menu" class="on">🍽️ Menú</button>
+      <button id="tab-cuenta">🔑 Cuenta</button>
+    </div>
+
+    <div id="view-menu">
+      <div class="hint">✏️ Cambia nombres, descripciones y precios. Pulsa <strong>Guardar</strong> y aparece en la página al instante. Desmarca <strong>Visible</strong> para ocultar un platillo sin borrarlo.</div>
+      <div id="menu"><div class="loading">Cargando el menú…</div></div>
+      <p class="msg" id="appMsg"></p>
+    </div>
+
+    <div id="view-cuenta" hidden>
+      <div class="hint">🔑 Cambia tu usuario y/o tu contraseña. Deja un campo vacío si no lo quieres cambiar. La próxima vez que entres, usa tus nuevos datos.</div>
+      <div class="item" style="max-width:460px">
+        <div style="margin-bottom:12px"><label for="c-user">Nuevo usuario</label><input id="c-user" name="c-user" type="text" autocomplete="username" placeholder="(dejar vacío para no cambiarlo)"></div>
+        <div style="margin-bottom:12px"><label for="c-pass">Nueva contraseña</label><input id="c-pass" name="c-pass" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"></div>
+        <div style="margin-bottom:14px"><label for="c-pass2">Confirmar contraseña</label><input id="c-pass2" name="c-pass2" type="password" autocomplete="new-password" placeholder="repite la nueva contraseña"></div>
+        <button class="btn btn--ok" id="c-save">Guardar cambios</button>
+        <p class="msg" id="credMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
 (function(){
   var API = 'https://scgcgfcfvbuppkraxjrp.supabase.co';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZ2NnZmNmdmJ1cHBrcmF4anJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNjk2MTQsImV4cCI6MjA5NTY0NTYxNH0.Yjz5X8xnqYmOQOMN-4VGBCw0uF3Sy0D-umC-b5nxp54';
-  var WH = {'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json','Prefer':'return=representation'};
-  var RH = {'apikey':ANON};
-  var ITEMS = [];
+  var TOKEN = localStorage.getItem('tr_token') || '';
+  var DOMAIN = 'taqueriarolys.com';
   function $(s){ return document.querySelector(s); }
   function show(el,msg,kind){ el.textContent = msg||''; el.className = 'msg' + (kind?(' msg--'+kind):''); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var RH = {'apikey':ANON};
+  function WH(){ return {'apikey':ANON,'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json','Prefer':'return=representation'}; }
 
+  /* ---------- login / session ---------- */
+  $('#loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var btn=$('#loginBtn'); btn.disabled=true; show($('#loginMsg'),'Entrando…');
+    var u=$('#usuario').value.trim(); var email = u.indexOf('@')>-1 ? u : u+'@'+DOMAIN;
+    fetch(API+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:$('#clave').value})})
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+      .then(function(res){ btn.disabled=false;
+        if(!res.ok || !res.d.access_token){ show($('#loginMsg'),'Usuario o contraseña incorrectos.','err'); return; }
+        TOKEN=res.d.access_token; localStorage.setItem('tr_token',TOKEN); show($('#loginMsg'),''); enterApp();
+      })
+      .catch(function(){ btn.disabled=false; show($('#loginMsg'),'No se pudo conectar. Revisa tu internet.','err'); });
+  });
+  $('#logout').onclick = function(){ TOKEN=''; localStorage.removeItem('tr_token'); $('#app').hidden=true; $('#login').hidden=false; };
+  function enterApp(){ $('#login').hidden=true; $('#app').hidden=false; loadMenu(); }
+  function expired(){ alert('Tu sesión expiró. Vuelve a entrar.'); TOKEN=''; localStorage.removeItem('tr_token'); $('#app').hidden=true; $('#login').hidden=false; }
+
+  /* ---------- view toggle ---------- */
+  function showView(v){
+    $('#view-menu').hidden=v!=='menu'; $('#view-cuenta').hidden=v!=='cuenta';
+    $('#tab-menu').classList.toggle('on',v==='menu'); $('#tab-cuenta').classList.toggle('on',v==='cuenta');
+  }
+  $('#tab-menu').onclick=function(){ showView('menu'); };
+  $('#tab-cuenta').onclick=function(){ showView('cuenta'); };
+  $('#reload').onclick=function(){ loadMenu(); };
+
+  /* ---------- change username / password ---------- */
+  $('#c-save').onclick=function(){
+    var u=$('#c-user').value.trim(); var p=$('#c-pass').value; var p2=$('#c-pass2').value;
+    if(!u && !p){ show($('#credMsg'),'Escribe un nuevo usuario o una nueva contraseña.','err'); return; }
+    if(p){ if(p.length<6){ show($('#credMsg'),'La contraseña debe tener al menos 6 caracteres.','err'); return; } if(p!==p2){ show($('#credMsg'),'Las contraseñas no coinciden.','err'); return; } }
+    var btn=$('#c-save'); btn.disabled=true; show($('#credMsg'),'Guardando…');
+    fetch(API+'/functions/v1/admin-creds',{method:'POST',headers:{'apikey':ANON,'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json'},body:JSON.stringify({new_username:u,new_password:p})})
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,st:r.status,d:d}; },function(){ return {ok:r.ok,st:r.status,d:{}}; }); })
+      .then(function(res){ btn.disabled=false;
+        if(res.st===401){ expired(); return; }
+        if(!res.ok){ show($('#credMsg'), (res.d&&res.d.error)||'No se pudo guardar. Intenta de nuevo.','err'); return; }
+        $('#c-user').value=''; $('#c-pass').value=''; $('#c-pass2').value='';
+        show($('#credMsg'),'✓ Guardado. La próxima vez inicia sesión con tus nuevos datos.','ok');
+      })
+      .catch(function(){ btn.disabled=false; show($('#credMsg'),'No se pudo conectar. Revisa tu internet.','err'); });
+  };
+
+  /* ================= MENU ================= */
+  var ITEMS=[];
   function loadMenu(){
     show($('#appMsg'),'');
-    fetch(API + '/rest/v1/tr_menu?select=*&order=orden', { headers:RH })
-      .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-      .then(function(data){ ITEMS = data || []; render(); })
-      .catch(function(){ $('#menu').innerHTML=''; show($('#appMsg'),'No se pudo cargar el menú. Revisa tu internet y pulsa Recargar.','err'); });
+    fetch(API+'/rest/v1/tr_menu?select=*&order=orden',{headers:RH})
+      .then(function(r){ return r.ok?r.json():Promise.reject(); })
+      .then(function(d){ ITEMS=d||[]; renderMenu(); })
+      .catch(function(){ $('#menu').innerHTML=''; show($('#appMsg'),'No se pudo cargar el menú. Pulsa Recargar.','err'); });
   }
-
-  function render(){
-    var cats = [];
-    ITEMS.forEach(function(it){ if(cats.indexOf(it.categoria) < 0) cats.push(it.categoria); });
-    var wrap = $('#menu'); wrap.innerHTML = '';
+  function renderMenu(){
+    var cats=[]; ITEMS.forEach(function(it){ if(cats.indexOf(it.categoria)<0) cats.push(it.categoria); });
+    var wrap=$('#menu'); wrap.innerHTML='';
     cats.forEach(function(cat){
-      var sec = document.createElement('div'); sec.className = 'cat';
-      sec.innerHTML = '<div class="cat__head"><h3>'+esc(cat)+'</h3><button class="btn btn--ghost btn--sm" data-add="'+esc(cat)+'">+ Agregar platillo</button></div>';
-      ITEMS.filter(function(i){ return i.categoria === cat; }).forEach(function(it){ sec.appendChild(card(it)); });
+      var sec=document.createElement('div'); sec.className='cat';
+      sec.innerHTML='<div class="cat__head"><h3>'+esc(cat)+'</h3><button class="btn btn--ghost btn--sm" data-add="'+esc(cat)+'">+ Agregar platillo</button></div>';
+      ITEMS.filter(function(i){return i.categoria===cat;}).forEach(function(it){ sec.appendChild(menuCard(it)); });
       wrap.appendChild(sec);
     });
-    wrap.querySelectorAll('[data-add]').forEach(function(b){ b.onclick = function(){ addItem(b.getAttribute('data-add')); }; });
+    wrap.querySelectorAll('[data-add]').forEach(function(b){ b.onclick=function(){ addItem(b.getAttribute('data-add')); }; });
   }
-
-  function card(it){
-    var d = document.createElement('div'); d.className='item'; d.dataset.id = it.id;
-    d.innerHTML =
-      '<div class="item__grid">'
-      + '<div><label>Nombre</label><input class="f-nombre" value="'+esc(it.nombre)+'"></div>'
-      + '<div><label>Precio ($)</label><input class="f-precio" type="number" step="0.01" value="'+(it.precio==null?'':it.precio)+'"></div>'
-      + '</div>'
-      + '<div style="margin-top:11px"><label>Descripción</label><input class="f-descr" value="'+esc(it.descr||'')+'"></div>'
-      + '<div class="item__row"><label class="toggle"><input type="checkbox" class="f-activo"'+(it.activo?' checked':'')+'> Visible</label>'
-      + '<span class="grow"></span><span class="saved">✓ Guardado</span>'
-      + '<button class="btn btn--ghost btn--sm b-del">Eliminar</button>'
-      + '<button class="btn btn--ok btn--sm b-save">Guardar</button></div>';
-    d.querySelector('.b-save').onclick = function(){ saveItem(d); };
-    d.querySelector('.b-del').onclick  = function(){ delItem(it.id, it.nombre); };
+  function menuCard(it){
+    var d=document.createElement('div'); d.className='item'; d.dataset.id=it.id;
+    d.innerHTML='<div class="item__grid"><div><label>Nombre</label><input class="f-nombre" value="'+esc(it.nombre)+'"></div>'
+      +'<div><label>Precio ($)</label><input class="f-precio" type="number" step="0.01" value="'+(it.precio==null?'':it.precio)+'"></div></div>'
+      +'<div style="margin-top:11px"><label>Descripción</label><input class="f-descr" value="'+esc(it.descr||'')+'"></div>'
+      +'<div class="item__row"><label class="toggle"><input type="checkbox" class="f-activo"'+(it.activo?' checked':'')+'> Visible</label>'
+      +'<span class="grow"></span><span class="saved">✓ Guardado</span>'
+      +'<button class="btn btn--ghost btn--sm b-del">Eliminar</button><button class="btn btn--ok btn--sm b-save">Guardar</button></div>';
+    d.querySelector('.b-save').onclick=function(){ saveItem(d); };
+    d.querySelector('.b-del').onclick=function(){ delItem(it.id,it.nombre); };
     return d;
   }
-
   function saveItem(d){
-    var pr = d.querySelector('.f-precio').value.trim();
-    var body = {
-      nombre: d.querySelector('.f-nombre').value.trim(),
-      descr:  d.querySelector('.f-descr').value.trim(),
-      precio: pr==='' ? null : Number(pr),
-      activo: d.querySelector('.f-activo').checked,
-      updated_at: new Date().toISOString()
-    };
-    fetch(API + '/rest/v1/tr_menu?id=eq.' + d.dataset.id, { method:'PATCH', headers:WH, body:JSON.stringify(body) })
-      .then(function(r){ if(!r.ok){ throw 0; } var s = d.querySelector('.saved'); s.classList.add('show'); setTimeout(function(){ s.classList.remove('show'); }, 1600); })
-      .catch(function(){ show($('#appMsg'),'Error al guardar. Intenta de nuevo.','err'); });
+    var pr=d.querySelector('.f-precio').value.trim();
+    var body={ nombre:d.querySelector('.f-nombre').value.trim(), descr:d.querySelector('.f-descr').value.trim(), precio:pr===''?null:Number(pr), activo:d.querySelector('.f-activo').checked, updated_at:new Date().toISOString() };
+    fetch(API+'/rest/v1/tr_menu?id=eq.'+d.dataset.id,{method:'PATCH',headers:WH(),body:JSON.stringify(body)})
+      .then(function(r){ if(r.status===401){ expired(); return; } if(!r.ok){ throw 0; } var s=d.querySelector('.saved'); s.classList.add('show'); setTimeout(function(){s.classList.remove('show');},1600); })
+      .catch(function(){ show($('#appMsg'),'Error al guardar.','err'); });
   }
-
   function addItem(cat){
-    var maxO = ITEMS.reduce(function(m,i){ return Math.max(m, i.orden||0); }, 0) + 1;
-    fetch(API + '/rest/v1/tr_menu', { method:'POST', headers:WH, body:JSON.stringify({ categoria:cat, nombre:'Nuevo platillo', descr:'', precio:0, orden:maxO }) })
-      .then(function(r){ return r.json(); })
-      .then(function(rows){ if(rows && rows[0]){ ITEMS.push(rows[0]); render(); } })
+    var maxO=ITEMS.reduce(function(m,i){return Math.max(m,i.orden||0);},0)+1;
+    fetch(API+'/rest/v1/tr_menu',{method:'POST',headers:WH(),body:JSON.stringify({categoria:cat,nombre:'Nuevo platillo',descr:'',precio:0,orden:maxO})})
+      .then(function(r){ if(r.status===401){ expired(); return []; } return r.json(); })
+      .then(function(rows){ if(rows&&rows[0]){ ITEMS.push(rows[0]); renderMenu(); } })
       .catch(function(){ show($('#appMsg'),'Error al agregar.','err'); });
   }
-
-  function delItem(id, nombre){
+  function delItem(id,nombre){
     if(!confirm('¿Eliminar "'+(nombre||'este platillo')+'"? No se puede deshacer.')) return;
-    fetch(API + '/rest/v1/tr_menu?id=eq.' + id, { method:'DELETE', headers:WH })
-      .then(function(r){ if(!(r.ok || r.status===204)){ throw 0; } ITEMS = ITEMS.filter(function(i){ return i.id !== id; }); render(); })
+    fetch(API+'/rest/v1/tr_menu?id=eq.'+id,{method:'DELETE',headers:WH()})
+      .then(function(r){ if(r.status===401){ expired(); return; } if(!(r.ok||r.status===204)){ throw 0; } ITEMS=ITEMS.filter(function(i){return i.id!==id;}); renderMenu(); })
       .catch(function(){ show($('#appMsg'),'Error al eliminar.','err'); });
   }
 
-  $('#reload').addEventListener('click', loadMenu);
-  loadMenu();
+  /* ---------- on load ---------- */
+  if(TOKEN){ enterApp(); } else { $('#login').hidden=false; }
 })();
 </script>
 </body>
